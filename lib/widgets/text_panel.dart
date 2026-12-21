@@ -10,7 +10,7 @@ enum OcrPhase { reading, done, empty, unavailable, failed }
 
 enum TidyAction { joinLines, removeBlank, trimSpaces, upper, lower }
 
-/// The right-hand side of the editor: the text we found, ready to edit & copy.
+/// Right-hand inspector panel in the editor for extracted text.
 class TextPanel extends StatelessWidget {
   const TextPanel({
     super.key,
@@ -44,7 +44,7 @@ class TextPanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: c.surface,
+        color: c.sidebar,
         border: Border(left: BorderSide(color: c.line)),
       ),
       child: Column(
@@ -52,29 +52,30 @@ class TextPanel extends StatelessWidget {
         children: [
           // ── Header ──
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 12, 6),
+            padding: const EdgeInsets.fromLTRB(16, 14, 12, 8),
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Text in this picture', style: theme.textTheme.titleMedium),
+                  child: Text('Extracted text', style: theme.textTheme.titleMedium),
                 ),
                 _LanguageMenu(value: languageId, onChanged: onLanguageChanged),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: _Status(phase: phase, message: message, confidence: confidence),
           ),
 
           // ── Editable text ──
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Container(
                 decoration: BoxDecoration(
-                  color: c.surfaceAlt,
-                  borderRadius: BorderRadius.circular(Radii.control + 4),
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(Radii.control + 1),
+                  border: Border.all(color: c.line),
                 ),
                 child: TextField(
                   controller: controller,
@@ -82,31 +83,31 @@ class TextPanel extends StatelessWidget {
                   maxLines: null,
                   minLines: null,
                   textAlignVertical: TextAlignVertical.top,
-                  style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
+                  style: TextStyle(fontSize: 13, height: 1.55, color: c.ink),
                   decoration: InputDecoration(
                     filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
-                    contentPadding: const EdgeInsets.all(14),
+                    contentPadding: const EdgeInsets.all(12),
                     hintText: phase == OcrPhase.reading
                         ? ''
-                        : 'Whatever ClipShot reads shows up here. '
-                            'You can fix typos before you copy it.',
+                        : 'Recognized text appears here and can be edited before copying.',
+                    hintStyle: TextStyle(fontSize: 12.5, color: c.inkMuted),
                   ),
                 ),
               ),
             ),
           ),
 
-          // ── Smart finds ──
+          // ── Detected links / emails / numbers ──
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (context, value, _) {
               final found = TextInsights.find(value.text);
-              if (found.isEmpty) return const SizedBox(height: 8);
+              if (found.isEmpty) return const SizedBox(height: 10);
               return Padding(
-                padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                 child: Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -120,7 +121,7 @@ class TextPanel extends StatelessWidget {
 
           // ── Footer ──
           Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
             child: Row(
               children: [
                 ValueListenableBuilder<TextEditingValue>(
@@ -129,20 +130,24 @@ class TextPanel extends StatelessWidget {
                     final words = TextInsights.wordCount(value.text);
                     return Text(
                       words == 0 ? '' : Formatters.plural(words, 'word'),
-                      style: theme.textTheme.bodySmall,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: c.inkMuted,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     );
                   },
                 ),
                 const Spacer(),
                 IconButton(
-                  tooltip: 'Read the picture again',
+                  tooltip: 'Re-run OCR',
                   onPressed: phase == OcrPhase.reading ? null : onRescan,
-                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  icon: const Icon(Icons.refresh_rounded, size: 17),
                 ),
                 PopupMenuButton<TidyAction>(
-                  tooltip: 'Tidy up the text',
+                  tooltip: 'Format text',
                   onSelected: onTidy,
-                  icon: Icon(Icons.auto_fix_high_rounded, size: 20, color: c.inkMuted),
+                  icon: Icon(Icons.text_format_rounded, size: 18, color: c.inkMuted),
                   itemBuilder: (_) => const [
                     PopupMenuItem(
                       value: TidyAction.joinLines,
@@ -164,10 +169,13 @@ class TextPanel extends StatelessWidget {
                 const SizedBox(width: 6),
                 ValueListenableBuilder<TextEditingValue>(
                   valueListenable: controller,
-                  builder: (context, value, _) => FilledButton.icon(
-                    onPressed: value.text.trim().isEmpty ? null : onCopy,
-                    icon: const Icon(Icons.copy_rounded, size: 18),
-                    label: const Text('Copy text'),
+                  builder: (context, value, _) => SizedBox(
+                    height: 32,
+                    child: FilledButton.icon(
+                      onPressed: value.text.trim().isEmpty ? null : onCopy,
+                      icon: const Icon(Icons.copy_rounded, size: 15),
+                      label: const Text('Copy text'),
+                    ),
                   ),
                 ),
               ],
@@ -188,40 +196,50 @@ class _Status extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = Theme.of(context).textTheme.bodySmall;
+    final style = TextStyle(fontSize: 12, color: c.inkMuted);
 
     switch (phase) {
       case OcrPhase.reading:
         return Row(children: [
           SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(strokeWidth: 2, color: c.accent),
+            width: 12,
+            height: 12,
+            child: CircularProgressIndicator(strokeWidth: 1.8, color: c.accent),
           ),
-          const SizedBox(width: 10),
-          Text('Reading your screenshot…', style: style),
+          const SizedBox(width: 8),
+          Text('Recognizing text…', style: style),
         ]);
       case OcrPhase.done:
         final pct = confidence == null ? null : (confidence! * 100).round();
         return Row(children: [
-          Icon(Icons.check_circle_rounded, size: 16, color: c.success),
-          const SizedBox(width: 8),
+          Container(
+            width: 6,
+            height: 6,
+            decoration: BoxDecoration(color: c.success, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 7),
           Expanded(
             child: Text(
-              pct == null
-                  ? 'Done — ${PlatformInfo.ocrEngineName}'
-                  : 'Done — about $pct% sure',
+              pct == null ? PlatformInfo.ocrEngineName : '$pct% confidence',
               style: style,
             ),
           ),
         ]);
       case OcrPhase.empty:
-        return _note(context, Icons.search_off_rounded, c.inkMuted,
-            'No text spotted. Crop closer or pick another language, then read again.');
+        return _note(
+          context,
+          Icons.search_off_rounded,
+          c.inkMuted,
+          'No text detected. Try cropping closer or changing the language.',
+        );
       case OcrPhase.unavailable:
       case OcrPhase.failed:
-        return _note(context, Icons.info_outline_rounded, c.danger,
-            message ?? 'Something went wrong while reading this picture.');
+        return _note(
+          context,
+          Icons.error_outline_rounded,
+          c.danger,
+          message ?? 'Text recognition failed.',
+        );
     }
   }
 
@@ -229,9 +247,9 @@ class _Status extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 8),
-        Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 7),
+        Expanded(child: Text(text, style: TextStyle(fontSize: 12, color: context.colors.inkMuted))),
       ],
     );
   }
@@ -247,7 +265,7 @@ class _LanguageMenu extends StatelessWidget {
     final c = context.colors;
     final current = OcrLanguage.byId(value);
     return PopupMenuButton<String>(
-      tooltip: 'Language of the text',
+      tooltip: 'OCR language',
       onSelected: onChanged,
       constraints: const BoxConstraints(maxHeight: 420),
       itemBuilder: (_) => [
@@ -257,9 +275,9 @@ class _LanguageMenu extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 22,
+                  width: 20,
                   child: l.id == value
-                      ? Icon(Icons.check_rounded, size: 18, color: c.accent)
+                      ? Icon(Icons.check_rounded, size: 16, color: c.accent)
                       : null,
                 ),
                 Text(l.label),
@@ -268,25 +286,25 @@ class _LanguageMenu extends StatelessWidget {
           ),
       ],
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
-          color: c.surfaceAlt,
-          borderRadius: BorderRadius.circular(Radii.pill),
+          color: c.surface,
+          borderRadius: BorderRadius.circular(Radii.control - 1),
+          border: Border.all(color: c.line),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.translate_rounded, size: 15, color: c.inkMuted),
-            const SizedBox(width: 6),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 110),
+              constraints: const BoxConstraints(maxWidth: 100),
               child: Text(
                 value == 'auto' ? 'Auto' : current.label,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: c.ink),
               ),
             ),
-            Icon(Icons.expand_more_rounded, size: 16, color: c.inkMuted),
+            const SizedBox(width: 2),
+            Icon(Icons.expand_more_rounded, size: 15, color: c.inkMuted),
           ],
         ),
       ),
@@ -309,34 +327,35 @@ class _InsightChip extends StatelessWidget {
     };
     final verb = switch (insight.kind) {
       InsightKind.link => 'Open link',
-      InsightKind.email => 'Write email',
+      InsightKind.email => 'Compose email',
       InsightKind.phone => 'Call',
     };
     return Tooltip(
       message: '$verb: ${insight.value}',
       child: InkWell(
-        borderRadius: BorderRadius.circular(Radii.pill),
+        borderRadius: BorderRadius.circular(6),
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(maxWidth: 220),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
-            color: c.accentSoft,
-            borderRadius: BorderRadius.circular(Radii.pill),
+            color: c.surface,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: c.line),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 14, color: c.accent),
-              const SizedBox(width: 6),
+              Icon(icon, size: 13, color: c.inkMuted),
+              const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   insight.value,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: c.accent,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    color: c.ink,
                   ),
                 ),
               ),

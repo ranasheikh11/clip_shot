@@ -552,7 +552,7 @@ class _CaptureEditorState extends State<CaptureEditor> {
                         return Row(
                           children: [
                             Expanded(child: _buildStage()),
-                            if (_panelOpen) SizedBox(width: 380, child: panel),
+                            if (_panelOpen) SizedBox(width: 360, child: panel),
                           ],
                         );
                       }
@@ -579,10 +579,10 @@ class _CaptureEditorState extends State<CaptureEditor> {
     final theme = Theme.of(context);
 
     Widget bar = Container(
-      height: 58,
-      padding: EdgeInsets.only(left: PlatformInfo.isMac ? 82 : 12, right: 12),
+      height: 52,
+      padding: EdgeInsets.only(left: PlatformInfo.isMac ? 78 : 10, right: 12),
       decoration: BoxDecoration(
-        color: c.canvas,
+        color: c.sidebar,
         border: Border(bottom: BorderSide(color: c.line)),
       ),
       child: Row(
@@ -591,21 +591,22 @@ class _CaptureEditorState extends State<CaptureEditor> {
             message: 'Save & go back (Esc)',
             child: TextButton.icon(
               onPressed: _busy ? null : _finish,
-              icon: const Icon(Icons.arrow_back_rounded, size: 18),
+              icon: const Icon(Icons.chevron_left_rounded, size: 19),
               label: const Text('Back'),
               style: TextButton.styleFrom(foregroundColor: c.ink),
             ),
           ),
-          const SizedBox(width: 6),
+          const SizedBox(width: 8),
+          Container(width: 1, height: 18, color: c.line),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
                 Text(
-                  widget.existing == null ? 'New capture' : 'From your history',
+                  widget.existing == null ? 'Untitled capture' : 'Capture',
                   style: theme.textTheme.titleMedium,
                 ),
+                const SizedBox(width: 8),
                 Text(
                   Formatters.friendlyTime(_createdAt),
                   style: theme.textTheme.bodySmall,
@@ -615,45 +616,53 @@ class _CaptureEditorState extends State<CaptureEditor> {
           ),
           if (_busy)
             Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.only(right: 10),
               child: SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: c.accent),
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 1.8, color: c.inkMuted),
               ),
             ),
           IconButton(
-            tooltip: _favorite ? 'Remove from favourites' : 'Add to favourites',
+            tooltip: _favorite ? 'Remove star' : 'Star capture',
             onPressed: () => setState(() => _favorite = !_favorite),
             icon: Icon(
               _favorite ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: _favorite ? const Color(0xFFF5A524) : null,
+              size: 18,
+              color: _favorite ? const Color(0xFFE5A336) : null,
             ),
           ),
           IconButton(
-            tooltip: 'Delete this capture',
+            tooltip: 'Delete capture',
             onPressed: _busy ? null : _discard,
-            icon: const Icon(Icons.delete_outline_rounded),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
           ),
-          const SizedBox(width: 4),
-          OutlinedButton.icon(
-            onPressed: _image == null ? null : _copyImage,
-            icon: const Icon(Icons.image_outlined, size: 18),
-            label: const Text('Copy picture'),
+          const SizedBox(width: 6),
+          SizedBox(
+            height: 30,
+            child: OutlinedButton.icon(
+              onPressed: _image == null ? null : _copyImage,
+              icon: const Icon(Icons.image_outlined, size: 15),
+              label: const Text('Copy image'),
+            ),
           ),
-          const SizedBox(width: 8),
-          OutlinedButton.icon(
-            onPressed: _image == null ? null : _saveAs,
-            icon: const Icon(Icons.download_rounded, size: 18),
-            label: const Text('Save…'),
+          const SizedBox(width: 6),
+          SizedBox(
+            height: 30,
+            child: OutlinedButton.icon(
+              onPressed: _image == null ? null : _saveAs,
+              icon: const Icon(Icons.download_rounded, size: 15),
+              label: const Text('Save…'),
+            ),
           ),
           const SizedBox(width: 4),
           IconButton(
-            tooltip: _panelOpen ? 'Hide text' : 'Show text',
+            tooltip: _panelOpen ? 'Hide text panel' : 'Show text panel',
             onPressed: () => setState(() => _panelOpen = !_panelOpen),
             icon: Icon(
-              Icons.view_sidebar_rounded,
-              color: _panelOpen ? c.accent : null,
+              Icons.view_sidebar_outlined,
+              size: 18,
+              color: _panelOpen ? c.ink : c.inkMuted,
             ),
           ),
         ],
@@ -775,13 +784,13 @@ class _CaptureEditorState extends State<CaptureEditor> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: math.max(maxWidth, 200)),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
           color: c.surface,
-          borderRadius: BorderRadius.circular(Radii.pill),
+          borderRadius: BorderRadius.circular(Radii.card),
           border: Border.all(color: c.line),
           boxShadow: const [
-            BoxShadow(color: Color(0x1F000000), blurRadius: 18, offset: Offset(0, 6)),
+            BoxShadow(color: Color(0x28000000), blurRadius: 16, offset: Offset(0, 6)),
           ],
         ),
         child: SingleChildScrollView(
@@ -814,18 +823,19 @@ class _CaptureEditorState extends State<CaptureEditor> {
     return Tooltip(
       message: tool.label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         onTap: () => setState(() => _tool = tool),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          width: 34,
-          height: 34,
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          duration: const Duration(milliseconds: 110),
+          width: 30,
+          height: 30,
+          margin: const EdgeInsets.symmetric(horizontal: 1),
           decoration: BoxDecoration(
-            color: selected ? c.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: selected ? c.surfaceAlt : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: selected ? c.lineStrong : Colors.transparent),
           ),
-          child: Icon(tool.icon, size: 19, color: selected ? c.accent : c.inkMuted),
+          child: Icon(tool.icon, size: 17, color: selected ? c.ink : c.inkMuted),
         ),
       ),
     );
@@ -835,25 +845,28 @@ class _CaptureEditorState extends State<CaptureEditor> {
     final c = context.colors;
     final selected = _color == color;
     return Tooltip(
-      message: 'Colour',
+      message: 'Color',
       child: GestureDetector(
         onTap: () => setState(() => _color = color),
         child: Container(
-          width: 26,
-          height: 26,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
+          width: 24,
+          height: 24,
+          margin: const EdgeInsets.symmetric(horizontal: 1.5),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(color: selected ? c.accent : Colors.transparent, width: 2),
+            border: Border.all(
+              color: selected ? c.ink : Colors.transparent,
+              width: 1.5,
+            ),
           ),
           child: Container(
-            width: 17,
-            height: 17,
+            width: 15,
+            height: 15,
             decoration: BoxDecoration(
               color: color,
               shape: BoxShape.circle,
-              border: Border.all(color: c.line),
+              border: Border.all(color: c.lineStrong),
             ),
           ),
         ),
@@ -864,25 +877,25 @@ class _CaptureEditorState extends State<CaptureEditor> {
   Widget _widthButton(int index) {
     final c = context.colors;
     final selected = _widthIndex == index;
-    final dot = 4.0 + index * 3.0;
+    final dot = 3.5 + index * 2.5;
     return Tooltip(
-      message: 'Thickness',
+      message: 'Stroke width',
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(6),
         onTap: () => setState(() => _widthIndex = index),
         child: Container(
-          width: 28,
-          height: 30,
+          width: 26,
+          height: 28,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: selected ? c.accentSoft : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
+            color: selected ? c.surfaceAlt : Colors.transparent,
+            borderRadius: BorderRadius.circular(6),
           ),
           child: Container(
             width: dot,
             height: dot,
             decoration: BoxDecoration(
-              color: selected ? c.accent : c.inkMuted,
+              color: selected ? c.ink : c.inkMuted,
               shape: BoxShape.circle,
             ),
           ),
@@ -896,7 +909,7 @@ class _CaptureEditorState extends State<CaptureEditor> {
       tooltip: tooltip,
       onPressed: onTap,
       visualDensity: VisualDensity.compact,
-      icon: Icon(icon, size: 19),
+      icon: Icon(icon, size: 17),
     );
   }
 }
@@ -920,14 +933,14 @@ class _TextEntryDialogState extends State<_TextEntryDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Add a note'),
+      title: const Text('Add text'),
       content: SizedBox(
-        width: 340,
+        width: 320,
         child: TextField(
           controller: _ctrl,
           autofocus: true,
           textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(hintText: 'What should it say?'),
+          decoration: const InputDecoration(hintText: 'Enter note…'),
           onSubmitted: (v) => Navigator.pop(context, v),
         ),
       ),

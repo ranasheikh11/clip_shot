@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
-/// ClipShot's colour language: warm paper-like neutrals with the violet of the
-/// app icon as the single accent. Kept in a ThemeExtension so every widget can
-/// ask `context.colors` instead of hard-coding hex values.
+/// ClipShot's colour language: calm neutral graphite (dark) and crisp studio
+/// paper (light) with a single restrained indigo-violet accent. Exposed via
+/// `context.colors` so every widget shares the same surface and hairline scale.
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
     required this.canvas,
+    required this.sidebar,
     required this.surface,
     required this.surfaceAlt,
     required this.stage,
     required this.line,
+    required this.lineStrong,
     required this.ink,
     required this.inkMuted,
     required this.accent,
@@ -20,13 +22,15 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.danger,
   });
 
-  final Color canvas; // window background
-  final Color surface; // cards, panels
-  final Color surfaceAlt; // inputs, chips
+  final Color canvas; // main workspace background
+  final Color sidebar; // tonal sidebar background
+  final Color surface; // cards, panels, popovers
+  final Color surfaceAlt; // subtle hover fills, controls, inputs
   final Color stage; // behind the screenshot in the editor
-  final Color line; // hairlines
-  final Color ink; // primary text
-  final Color inkMuted; // secondary text
+  final Color line; // hairline borders & dividers
+  final Color lineStrong; // hovered / active hairline borders
+  final Color ink; // primary text & strong icons
+  final Color inkMuted; // secondary text & quiet icons
   final Color accent;
   final Color accentSoft;
   final Color onAccent;
@@ -34,42 +38,48 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color danger;
 
   static const light = AppColors(
-    canvas: Color(0xFFFAF7F2),
+    canvas: Color(0xFFFAFAFB),
+    sidebar: Color(0xFFF3F3F5),
     surface: Color(0xFFFFFFFF),
-    surfaceAlt: Color(0xFFF3EEE6),
-    stage: Color(0xFFEDE7DD),
-    line: Color(0xFFE6DFD3),
-    ink: Color(0xFF211C17),
-    inkMuted: Color(0xFF7B7169),
-    accent: Color(0xFF5B45E0),
-    accentSoft: Color(0xFFECE8FF),
+    surfaceAlt: Color(0xFFF1F1F3),
+    stage: Color(0xFFE7E7EB),
+    line: Color(0xFFE4E4E7),
+    lineStrong: Color(0xFFD0D0D6),
+    ink: Color(0xFF18181B),
+    inkMuted: Color(0xFF71717A),
+    accent: Color(0xFF5642C4),
+    accentSoft: Color(0xFFEFECFA),
     onAccent: Color(0xFFFFFFFF),
-    success: Color(0xFF1F9D63),
-    danger: Color(0xFFD64545),
+    success: Color(0xFF1B8E56),
+    danger: Color(0xFFD93838),
   );
 
   static const dark = AppColors(
-    canvas: Color(0xFF16141A),
-    surface: Color(0xFF1F1C25),
-    surfaceAlt: Color(0xFF28242F),
-    stage: Color(0xFF110F14),
-    line: Color(0xFF332F3C),
-    ink: Color(0xFFF4F0EA),
-    inkMuted: Color(0xFFA29BAA),
-    accent: Color(0xFF8B79FF),
-    accentSoft: Color(0xFF2E2850),
-    onAccent: Color(0xFF14102B),
-    success: Color(0xFF47C98A),
-    danger: Color(0xFFFF7A7A),
+    canvas: Color(0xFF111113),
+    sidebar: Color(0xFF161618),
+    surface: Color(0xFF1B1B1E),
+    surfaceAlt: Color(0xFF232327),
+    stage: Color(0xFF0A0A0B),
+    line: Color(0xFF2A2A2E),
+    lineStrong: Color(0xFF3C3C42),
+    ink: Color(0xFFF2F2F3),
+    inkMuted: Color(0xFF8E8E93),
+    accent: Color(0xFF6E56CF),
+    accentSoft: Color(0xFF231F36),
+    onAccent: Color(0xFFFFFFFF),
+    success: Color(0xFF30A46C),
+    danger: Color(0xFFE5484D),
   );
 
   @override
   AppColors copyWith({
     Color? canvas,
+    Color? sidebar,
     Color? surface,
     Color? surfaceAlt,
     Color? stage,
     Color? line,
+    Color? lineStrong,
     Color? ink,
     Color? inkMuted,
     Color? accent,
@@ -80,10 +90,12 @@ class AppColors extends ThemeExtension<AppColors> {
   }) {
     return AppColors(
       canvas: canvas ?? this.canvas,
+      sidebar: sidebar ?? this.sidebar,
       surface: surface ?? this.surface,
       surfaceAlt: surfaceAlt ?? this.surfaceAlt,
       stage: stage ?? this.stage,
       line: line ?? this.line,
+      lineStrong: lineStrong ?? this.lineStrong,
       ink: ink ?? this.ink,
       inkMuted: inkMuted ?? this.inkMuted,
       accent: accent ?? this.accent,
@@ -99,10 +111,12 @@ class AppColors extends ThemeExtension<AppColors> {
     if (other is! AppColors) return this;
     return AppColors(
       canvas: Color.lerp(canvas, other.canvas, t)!,
+      sidebar: Color.lerp(sidebar, other.sidebar, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
       stage: Color.lerp(stage, other.stage, t)!,
       line: Color.lerp(line, other.line, t)!,
+      lineStrong: Color.lerp(lineStrong, other.lineStrong, t)!,
       ink: Color.lerp(ink, other.ink, t)!,
       inkMuted: Color.lerp(inkMuted, other.inkMuted, t)!,
       accent: Color.lerp(accent, other.accent, t)!,
@@ -118,10 +132,10 @@ extension AppColorsContext on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
 }
 
-/// Shared radii so corners feel consistent everywhere.
+/// Tight, consistent desktop geometry.
 abstract final class Radii {
-  static const double card = 16;
-  static const double control = 10;
+  static const double card = 10;
+  static const double control = 7;
   static const double pill = 999;
 }
 
@@ -135,7 +149,9 @@ ThemeData buildAppTheme(Brightness brightness) {
     primary: c.accent,
     onPrimary: c.onAccent,
     primaryContainer: c.accentSoft,
-    onPrimaryContainer: c.accent,
+    onPrimaryContainer: brightness == Brightness.dark
+        ? const Color(0xFFC4B5FD)
+        : c.accent,
     surface: c.surface,
     onSurface: c.ink,
     onSurfaceVariant: c.inkMuted,
@@ -150,7 +166,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: c.canvas,
     canvasColor: c.canvas,
-    splashFactory: InkSparkle.splashFactory,
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
     visualDensity: VisualDensity.standard,
     extensions: [c],
   );
@@ -158,35 +175,61 @@ ThemeData buildAppTheme(Brightness brightness) {
   final text = base.textTheme
       .apply(bodyColor: c.ink, displayColor: c.ink)
       .copyWith(
-        headlineMedium: base.textTheme.headlineMedium?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.6,
-          color: c.ink,
-        ),
-        headlineSmall: base.textTheme.headlineSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.4,
-          color: c.ink,
-        ),
-        titleLarge: base.textTheme.titleLarge?.copyWith(
+        headlineMedium: TextStyle(
+          fontSize: 22,
           fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
+          letterSpacing: -0.45,
+          height: 1.2,
           color: c.ink,
         ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
+        headlineSmall: TextStyle(
+          fontSize: 18,
           fontWeight: FontWeight.w600,
+          letterSpacing: -0.3,
+          height: 1.25,
           color: c.ink,
         ),
-        bodyMedium: base.textTheme.bodyMedium?.copyWith(
+        titleLarge: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.15,
+          height: 1.3,
+          color: c.ink,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          letterSpacing: -0.05,
+          height: 1.3,
+          color: c.ink,
+        ),
+        bodyLarge: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
           height: 1.45,
           color: c.ink,
         ),
-        bodySmall: base.textTheme.bodySmall?.copyWith(
-          height: 1.4,
+        bodyMedium: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          height: 1.45,
+          color: c.ink,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          height: 1.35,
           color: c.inkMuted,
         ),
-        labelLarge: base.textTheme.labelLarge?.copyWith(
-          fontWeight: FontWeight.w600,
+        labelLarge: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: c.ink,
+        ),
+        labelMedium: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: c.inkMuted,
         ),
       );
 
@@ -206,30 +249,45 @@ ThemeData buildAppTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         backgroundColor: c.accent,
         foregroundColor: c.onAccent,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        disabledBackgroundColor: c.surfaceAlt,
+        disabledForegroundColor: c.inkMuted,
+        elevation: 0,
+        minimumSize: const Size(0, 36),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.control + 2),
+          borderRadius: BorderRadius.circular(Radii.control),
         ),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+          letterSpacing: -0.05,
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: c.ink,
-        minimumSize: const Size(0, 44),
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        backgroundColor: c.surface,
+        elevation: 0,
+        minimumSize: const Size(0, 34),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         side: BorderSide(color: c.line),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.control + 2),
+          borderRadius: BorderRadius.circular(Radii.control),
         ),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+        textStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+          letterSpacing: -0.05,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: c.accent,
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        foregroundColor: c.inkMuted,
+        minimumSize: const Size(0, 32),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        textStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.control),
         ),
@@ -238,6 +296,8 @@ ThemeData buildAppTheme(Brightness brightness) {
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: c.inkMuted,
+        minimumSize: const Size(32, 32),
+        padding: const EdgeInsets.all(6),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Radii.control),
         ),
@@ -245,68 +305,99 @@ ThemeData buildAppTheme(Brightness brightness) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: c.surfaceAlt,
-      hintStyle: TextStyle(color: c.inkMuted),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      fillColor: c.surface,
+      isDense: true,
+      hintStyle: TextStyle(color: c.inkMuted, fontSize: 13),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.control + 2),
-        borderSide: BorderSide.none,
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: c.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: c.line),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(Radii.control + 2),
-        borderSide: BorderSide(color: c.accent, width: 1.5),
+        borderRadius: BorderRadius.circular(Radii.control),
+        borderSide: BorderSide(color: c.lineStrong, width: 1.25),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: c.ink,
-      contentTextStyle: TextStyle(color: c.canvas, fontWeight: FontWeight.w500),
-      actionTextColor: brightness == Brightness.dark
-          ? c.accent
-          : const Color(0xFFB9ADFF),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.control + 2),
+      backgroundColor: brightness == Brightness.dark
+          ? const Color(0xFF26262B)
+          : const Color(0xFF18181B),
+      contentTextStyle: const TextStyle(
+        color: Color(0xFFF4F4F5),
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
       ),
-      width: 420,
+      actionTextColor: const Color(0xFFA78BFA),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.control + 1),
+        side: BorderSide(
+          color: brightness == Brightness.dark
+              ? const Color(0xFF3A3A40)
+              : Colors.transparent,
+        ),
+      ),
+      width: 380,
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.card + 4),
+        borderRadius: BorderRadius.circular(Radii.card + 2),
+        side: BorderSide(color: c.line),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: c.surface,
       surfaceTintColor: Colors.transparent,
-      elevation: 6,
+      elevation: 4,
+      shadowColor: const Color(0x33000000),
+      textStyle: TextStyle(color: c.ink, fontSize: 13),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.control + 2),
+        borderRadius: BorderRadius.circular(Radii.control + 1),
         side: BorderSide(color: c.line),
       ),
     ),
     tooltipTheme: TooltipThemeData(
       decoration: BoxDecoration(
-        color: c.ink,
-        borderRadius: BorderRadius.circular(8),
+        color: brightness == Brightness.dark
+            ? const Color(0xFF27272C)
+            : const Color(0xFF18181B),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: brightness == Brightness.dark
+              ? const Color(0xFF3A3A40)
+              : Colors.transparent,
+        ),
       ),
-      textStyle: TextStyle(color: c.canvas, fontSize: 12),
+      textStyle: const TextStyle(color: Color(0xFFF4F4F5), fontSize: 11.5),
       waitDuration: const Duration(milliseconds: 500),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.onAccent : c.inkMuted,
+        (s) => s.contains(WidgetState.selected)
+            ? Colors.white
+            : brightness == Brightness.dark
+                ? const Color(0xFFA1A1AA)
+                : const Color(0xFFFFFFFF),
       ),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.accent : c.surfaceAlt,
+        (s) => s.contains(WidgetState.selected)
+            ? c.accent
+            : brightness == Brightness.dark
+                ? const Color(0xFF2E2E33)
+                : const Color(0xFFD4D4D8),
       ),
-      trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? c.accent : c.line,
-      ),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     scrollbarTheme: ScrollbarThemeData(
-      thumbColor: WidgetStatePropertyAll(c.inkMuted.withValues(alpha: 0.35)),
-      radius: const Radius.circular(8),
+      thumbColor: WidgetStatePropertyAll(c.inkMuted.withValues(alpha: 0.28)),
+      thickness: const WidgetStatePropertyAll(6),
+      radius: const Radius.circular(6),
     ),
   );
 }

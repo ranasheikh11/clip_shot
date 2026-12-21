@@ -25,33 +25,35 @@ class SettingsScreen extends StatelessWidget {
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
+        constraints: const BoxConstraints(maxWidth: 660),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(32, 28, 32, 40),
+          padding: const EdgeInsets.fromLTRB(32, 32, 32, 40),
           children: [
             Text('Settings', style: theme.textTheme.headlineMedium),
             const SizedBox(height: 4),
-            Text('Make ClipShot feel like yours.',
-                style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted)),
-            const SizedBox(height: 24),
+            Text(
+              'Preferences for capture, OCR, and local history.',
+              style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted),
+            ),
+            const SizedBox(height: 28),
 
             _Section(
-              title: 'Capturing',
+              title: 'Capture',
               children: [
                 _SettingRow(
                   title: 'Copy text automatically',
-                  subtitle: 'As soon as a capture is read, the words land on your clipboard.',
+                  subtitle: 'Place recognized text on the clipboard immediately after capture.',
                   trailing: Switch(value: s.autoCopyText, onChanged: s.setAutoCopyText),
                 ),
                 _SettingRow(
-                  title: 'Keep captures in history',
-                  subtitle: 'Turn off if you\'d rather nothing is saved to disk.',
+                  title: 'Save captures to history',
+                  subtitle: 'Store screenshots and text locally on this device.',
                   trailing: Switch(value: s.saveToHistory, onChanged: s.setSaveToHistory),
                 ),
                 if (PlatformInfo.isDesktop)
                   _SettingRow(
                     title: 'Global shortcut',
-                    subtitle: 'Start a capture from any app.',
+                    subtitle: 'Trigger region capture from any application.',
                     leading: ShortcutKeys(PlatformInfo.captureShortcut),
                     trailing: Switch(value: s.globalShortcut, onChanged: s.setGlobalShortcut),
                   ),
@@ -59,27 +61,27 @@ class SettingsScreen extends StatelessWidget {
             ),
 
             _Section(
-              title: 'Reading text',
+              title: 'Text recognition',
               children: [
                 _SettingRow(
-                  title: 'Engine',
+                  title: 'OCR engine',
                   subtitle: PlatformInfo.isWeb
-                      ? 'Runs in your browser. The engine and language data are downloaded '
-                          'once; your pictures never leave the tab.'
-                      : 'Runs on this device — no internet needed.',
+                      ? 'Runs inside the browser tab. Images are never uploaded.'
+                      : 'Runs locally with no internet connection required.',
                   trailing: Text(
                     PlatformInfo.ocrEngineName,
-                    style: theme.textTheme.bodyMedium?.copyWith(
+                    style: TextStyle(
+                      fontSize: 12.5,
                       color: c.inkMuted,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ),
                 _SettingRow(
-                  title: 'Language',
+                  title: 'Default language',
                   subtitle: PlatformInfo.isMac
-                      ? 'Bengali and Hindi aren\'t supported by Apple Vision; the web and Linux builds read them.'
-                      : 'Pick the language you read most. You can also change it per capture.',
+                      ? 'Apple Vision does not include Bengali or Hindi.'
+                      : 'Can also be overridden per capture in the editor.',
                   trailing: _LanguagePicker(
                     value: s.ocrLanguage,
                     onChanged: s.setOcrLanguage,
@@ -93,18 +95,22 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 _SettingRow(
                   title: 'Theme',
-                  subtitle: 'Follow your system, or choose.',
+                  subtitle: 'Match system appearance or pick a mode.',
                   trailing: SegmentedButton<ThemeMode>(
                     showSelectedIcon: false,
                     style: SegmentedButton.styleFrom(
                       visualDensity: VisualDensity.compact,
-                      selectedBackgroundColor: c.accentSoft,
-                      selectedForegroundColor: c.accent,
+                      selectedBackgroundColor: c.surfaceAlt,
+                      selectedForegroundColor: c.ink,
                       foregroundColor: c.inkMuted,
                       side: BorderSide(color: c.line),
+                      textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(Radii.control),
+                      ),
                     ),
                     segments: const [
-                      ButtonSegment(value: ThemeMode.system, label: Text('Auto')),
+                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
                       ButtonSegment(value: ThemeMode.light, label: Text('Light')),
                       ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
                     ],
@@ -116,23 +122,25 @@ class SettingsScreen extends StatelessWidget {
             ),
 
             _Section(
-              title: 'History',
+              title: 'Storage',
               children: [
                 _SettingRow(
-                  title: 'How many to keep',
-                  subtitle: 'Older captures are removed automatically. Favourites are never removed.',
-                  trailing: DropdownButtonHideUnderline(
+                  title: 'History limit',
+                  subtitle: 'Oldest unstarred items are pruned automatically.',
+                  trailing: _DropdownBox(
                     child: DropdownButton<int>(
                       value: const [50, 100, 200, 500, 0].contains(s.historyLimit)
                           ? s.historyLimit
                           : 200,
-                      borderRadius: BorderRadius.circular(12),
+                      isDense: true,
+                      borderRadius: BorderRadius.circular(Radii.control + 1),
+                      style: TextStyle(fontSize: 12.5, color: c.ink, fontWeight: FontWeight.w500),
                       items: const [
-                        DropdownMenuItem(value: 50, child: Text('50')),
-                        DropdownMenuItem(value: 100, child: Text('100')),
-                        DropdownMenuItem(value: 200, child: Text('200')),
-                        DropdownMenuItem(value: 500, child: Text('500')),
-                        DropdownMenuItem(value: 0, child: Text('Everything')),
+                        DropdownMenuItem(value: 50, child: Text('50 items')),
+                        DropdownMenuItem(value: 100, child: Text('100 items')),
+                        DropdownMenuItem(value: 200, child: Text('200 items')),
+                        DropdownMenuItem(value: 500, child: Text('500 items')),
+                        DropdownMenuItem(value: 0, child: Text('Unlimited')),
                       ],
                       onChanged: (v) {
                         if (v != null) s.setHistoryLimit(v);
@@ -143,12 +151,16 @@ class SettingsScreen extends StatelessWidget {
                 _SettingRow(
                   title: 'Clear history',
                   subtitle: history.items.isEmpty
-                      ? 'Nothing saved right now.'
-                      : 'Deletes ${Formatters.plural(history.items.length, 'capture')} and their pictures.',
+                      ? 'No saved captures.'
+                      : 'Remove ${Formatters.plural(history.items.length, 'capture')} permanently.',
                   trailing: OutlinedButton(
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: c.danger,
-                      side: BorderSide(color: c.danger.withValues(alpha: 0.5)),
+                      foregroundColor: history.items.isEmpty ? c.inkMuted : c.danger,
+                      side: BorderSide(
+                        color: history.items.isEmpty
+                            ? c.line
+                            : c.danger.withValues(alpha: 0.45),
+                      ),
                     ),
                     onPressed: history.items.isEmpty
                         ? null
@@ -156,12 +168,12 @@ class SettingsScreen extends StatelessWidget {
                             final sure = await showDialog<bool>(
                               context: context,
                               builder: (ctx) => AlertDialog(
-                                title: const Text('Clear your whole history?'),
-                                content: const Text('This can\'t be undone.'),
+                                title: const Text('Clear all history?'),
+                                content: const Text('This action cannot be undone.'),
                                 actions: [
                                   TextButton(
                                     onPressed: () => Navigator.pop(ctx, false),
-                                    child: const Text('Keep everything'),
+                                    child: const Text('Cancel'),
                                   ),
                                   FilledButton(
                                     style: FilledButton.styleFrom(backgroundColor: c.danger),
@@ -183,28 +195,32 @@ class SettingsScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 8),
-            Panel(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const AppLogo(size: 44),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${AppInfo.name} ${AppInfo.version}', style: theme.textTheme.titleMedium),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Your screenshots stay on your device. There are no accounts, no analytics '
-                          'and no uploads.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: c.inkMuted),
+            Divider(height: 1, color: c.line),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                const AppLogo(size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${AppInfo.name} ${AppInfo.version}',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
                         ),
-                      ],
-                    ),
+                      ),
+                      Text(
+                        'Local OCR only. No account, no analytics, no uploads.',
+                        style: TextStyle(fontSize: 12, color: c.inkMuted),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ],
         ),
@@ -222,19 +238,19 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 22),
+      padding: const EdgeInsets.only(bottom: 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
+            padding: const EdgeInsets.only(left: 2, bottom: 8),
             child: Text(
-              title.toUpperCase(),
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: c.inkMuted,
-                    letterSpacing: 1.0,
-                    fontWeight: FontWeight.w700,
-                  ),
+              title,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: c.inkMuted,
+              ),
             ),
           ),
           Container(
@@ -246,7 +262,7 @@ class _Section extends StatelessWidget {
             child: Column(
               children: [
                 for (var i = 0; i < children.length; i++) ...[
-                  if (i > 0) Divider(height: 1, indent: 18, endIndent: 18, color: c.line),
+                  if (i > 0) Divider(height: 1, indent: 16, endIndent: 16, color: c.line),
                   children[i],
                 ],
               ],
@@ -272,18 +288,25 @@ class _SettingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleMedium?.copyWith(fontSize: 14.5)),
-                const SizedBox(height: 3),
-                Text(subtitle, style: theme.textTheme.bodySmall),
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: c.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(subtitle, style: TextStyle(fontSize: 12, color: c.inkMuted)),
                 if (leading != null) ...[const SizedBox(height: 8), leading!],
               ],
             ),
@@ -296,6 +319,25 @@ class _SettingRow extends StatelessWidget {
   }
 }
 
+class _DropdownBox extends StatelessWidget {
+  const _DropdownBox({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: c.surfaceAlt,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: c.line),
+      ),
+      child: DropdownButtonHideUnderline(child: child),
+    );
+  }
+}
+
 class _LanguagePicker extends StatelessWidget {
   const _LanguagePicker({required this.value, required this.onChanged});
   final String value;
@@ -303,13 +345,16 @@ class _LanguagePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonHideUnderline(
+    final c = context.colors;
+    return _DropdownBox(
       child: DropdownButton<String>(
         value: OcrLanguage.byId(value).id,
-        borderRadius: BorderRadius.circular(12),
-        style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+        isDense: true,
+        borderRadius: BorderRadius.circular(Radii.control + 1),
+        style: TextStyle(fontSize: 12.5, color: c.ink, fontWeight: FontWeight.w500),
         items: [
-          for (final l in OcrLanguage.all) DropdownMenuItem(value: l.id, child: Text(l.label)),
+          for (final l in OcrLanguage.all)
+            DropdownMenuItem(value: l.id, child: Text(l.label)),
         ],
         onChanged: (v) {
           if (v != null) onChanged(v);

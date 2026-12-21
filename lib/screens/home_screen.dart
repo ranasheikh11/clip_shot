@@ -19,24 +19,21 @@ class HomeScreen extends StatelessWidget {
     final history = context.watch<HistoryStore>();
     final c = context.colors;
     final theme = Theme.of(context);
-    final recent = history.items.take(6).toList();
+    final recent = history.items.take(8).toList();
 
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1000),
+        constraints: const BoxConstraints(maxWidth: 920),
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(32, 32, 32, 40),
+          padding: const EdgeInsets.fromLTRB(32, 32, 32, 36),
           children: [
-            // ── Greeting ──
+            // ── Header ──
+            Text('Home', style: theme.textTheme.headlineMedium),
+            const SizedBox(height: 4),
             Text(
-              '${Formatters.greeting()}.',
-              style: theme.textTheme.headlineMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Point at anything on your screen and I\'ll read the words out of it for you.',
-              style: theme.textTheme.bodyLarge?.copyWith(color: c.inkMuted),
+              'Extract text from screenshots, annotate, and keep a searchable archive.',
+              style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted),
             ),
             const SizedBox(height: 24),
 
@@ -45,18 +42,20 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
             ],
 
-            _HeroCard(app: app),
-            const SizedBox(height: 16),
-            _QuickActions(app: app),
-            const SizedBox(height: 36),
+            // ── Primary capture surface ──
+            _CaptureSurface(app: app),
+            const SizedBox(height: 12),
 
-            // ── Recent ──
+            // ── Secondary actions ──
+            _QuickActions(app: app),
+            const SizedBox(height: 32),
+
+            // ── Recent captures ──
             Row(
               children: [
-                Expanded(
-                  child: Text('Recent captures', style: theme.textTheme.titleLarge),
-                ),
-                if (history.items.length > recent.length || recent.isNotEmpty)
+                Text('Recent captures', style: theme.textTheme.titleLarge),
+                const Spacer(),
+                if (recent.isNotEmpty)
                   TextButton(
                     onPressed: () => app.tab = AppTab.history,
                     child: const Text('See all'),
@@ -65,14 +64,14 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             if (recent.isEmpty)
-              _FirstRunNote(shortcut: PlatformInfo.captureShortcut)
+              _EmptyRecent(shortcut: PlatformInfo.captureShortcut)
             else
               SizedBox(
-                height: 214,
+                height: 196,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: recent.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 14),
+                  separatorBuilder: (_, __) => const SizedBox(width: 12),
                   itemBuilder: (_, i) => _RecentCard(
                     item: recent[i],
                     onTap: () => app.openItem(recent[i]),
@@ -80,22 +79,30 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
 
-            if (history.items.isNotEmpty) ...[
-              const SizedBox(height: 28),
-              Text(
-                '${Formatters.plural(history.items.length, 'capture')} so far · '
-                '${Formatters.plural(history.totalWords, 'word')} you didn\'t have to retype.',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-            if (PlatformInfo.isDesktop) ...[
-              const SizedBox(height: 10),
-              Text(
-                'Tip: close this window and ClipShot keeps waiting in your '
-                '${PlatformInfo.isMac ? 'menu bar' : 'system tray'}.',
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
+            const SizedBox(height: 24),
+            Divider(height: 1, color: c.line),
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (history.items.isNotEmpty)
+                  Text(
+                    '${Formatters.plural(history.items.length, 'capture')} · '
+                    '${Formatters.plural(history.totalWords, 'word')} extracted',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                if (PlatformInfo.isDesktop)
+                  Text(
+                    'Closing the window keeps ClipShot running in the '
+                    '${PlatformInfo.isMac ? 'menu bar' : 'system tray'}.',
+                    style: theme.textTheme.bodySmall,
+                  ),
+              ],
+            ),
           ],
         ),
       ),
@@ -103,8 +110,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.app});
+class _CaptureSurface extends StatelessWidget {
+  const _CaptureSurface({required this.app});
   final AppController app;
 
   @override
@@ -114,76 +121,179 @@ class _HeroCard extends StatelessWidget {
     final web = PlatformInfo.isWeb;
 
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Radii.card + 6),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [c.accentSoft, c.surface],
-        ),
+        color: c.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: c.line),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  web ? 'Share your screen, grab the text' : 'Grab an area of your screen',
-                  style: theme.textTheme.titleLarge?.copyWith(fontSize: 22),
+                  web ? 'Share a window or tab' : 'Capture an area',
+                  style: theme.textTheme.headlineSmall,
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  web
-                      ? 'Pick a window or tab, then crop to the part you care about. '
-                          'The text is read right here in your browser.'
-                      : 'Drag a box around what you need. The text is read on your device, '
-                          'copied for you, and the picture is kept in your history.',
-                  style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted),
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Text(
+                    web
+                        ? 'Select a screen or tab, crop to the text you need, and copy it directly inside your browser.'
+                        : 'Select any region on your screen. Text is recognized locally on this device and copied automatically.',
+                    style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted),
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 Wrap(
-                  spacing: 16,
-                  runSpacing: 12,
+                  spacing: 12,
+                  runSpacing: 10,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    FilledButton.icon(
-                      onPressed: app.busy
-                          ? null
-                          : () => app.capture(web ? CaptureKind.screen : CaptureKind.region),
-                      icon: app.busy
-                          ? SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: c.onAccent),
-                            )
-                          : Icon(web ? Icons.screen_share_rounded : Icons.crop_free_rounded, size: 20),
-                      label: Text(web ? 'Share screen' : 'Capture an area'),
-                    ),
-                    if (!web)
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text('or press', style: theme.textTheme.bodySmall),
-                          const SizedBox(width: 8),
-                          ShortcutKeys(PlatformInfo.captureShortcut),
-                        ],
+                    SizedBox(
+                      height: 36,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: c.surfaceAlt,
+                          side: BorderSide(color: c.lineStrong),
+                          foregroundColor: c.ink,
+                        ),
+                        onPressed: app.busy
+                            ? null
+                            : () => app.capture(web ? CaptureKind.screen : CaptureKind.region),
+                        icon: app.busy
+                            ? SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(strokeWidth: 1.8, color: c.ink),
+                              )
+                            : Icon(
+                                web ? Icons.screen_share_outlined : Icons.crop_free_rounded,
+                                size: 16,
+                              ),
+                        label: Text(web ? 'Share screen' : 'Select region'),
                       ),
+                    ),
+                    if (!web) ...[
+                      Text('or', style: theme.textTheme.bodySmall),
+                      ShortcutKeys(PlatformInfo.captureShortcut),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
           if (MediaQuery.sizeOf(context).width > 820) ...[
-            const SizedBox(width: 24),
-            const AppLogo(size: 112),
+            const SizedBox(width: 28),
+            _SelectionWireframe(colors: c),
           ],
         ],
       ),
     );
   }
+}
+
+/// Minimal geometric illustration of a marquee selection over text lines.
+class _SelectionWireframe extends StatelessWidget {
+  const _SelectionWireframe({required this.colors});
+  final AppColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 210,
+      height: 124,
+      decoration: BoxDecoration(
+        color: colors.canvas,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: colors.line),
+      ),
+      child: CustomPaint(
+        painter: _WireframePainter(colors),
+      ),
+    );
+  }
+}
+
+class _WireframePainter extends CustomPainter {
+  _WireframePainter(this.c);
+  final AppColors c;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Window chrome dots
+    final dotPaint = Paint()..color = c.lineStrong;
+    for (var i = 0; i < 3; i++) {
+      canvas.drawCircle(Offset(14 + i * 10, 13), 2.5, dotPaint);
+    }
+    canvas.drawLine(
+      const Offset(0, 24),
+      Offset(size.width, 24),
+      Paint()
+        ..color = c.line
+        ..strokeWidth = 1,
+    );
+
+    // Subtle skeleton text lines
+    final barPaint = Paint()..color = c.surfaceAlt;
+    void bar(double x, double y, double w, [double h = 6]) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), const Radius.circular(3)),
+        barPaint,
+      );
+    }
+
+    bar(18, 38, 92);
+    bar(18, 52, 146);
+    bar(18, 66, 128);
+    bar(18, 80, 160);
+    bar(18, 98, 76);
+
+    // Highlighted marquee selection
+    const sel = Rect.fromLTWH(14, 46, 152, 46);
+    canvas.drawRect(
+      sel,
+      Paint()..color = c.accent.withValues(alpha: 0.09),
+    );
+
+    // Crisp dashed border
+    final borderPaint = Paint()
+      ..color = c.accent.withValues(alpha: 0.75)
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    _drawDashedRect(canvas, sel, borderPaint, 4, 3);
+
+    // Corner handles
+    final handleFill = Paint()..color = c.surface;
+    final handleStroke = Paint()
+      ..color = c.accent
+      ..strokeWidth = 1.2
+      ..style = PaintingStyle.stroke;
+    for (final pt in [sel.topLeft, sel.topRight, sel.bottomLeft, sel.bottomRight]) {
+      final r = Rect.fromCenter(center: pt, width: 6, height: 6);
+      canvas.drawRect(r, handleFill);
+      canvas.drawRect(r, handleStroke);
+    }
+  }
+
+  void _drawDashedRect(Canvas canvas, Rect rect, Paint paint, double dash, double gap) {
+    final path = Path()..addRect(rect);
+    for (final metric in path.computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        final end = (d + dash).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(d, end), paint);
+        d += dash + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WireframePainter old) => old.c != c;
 }
 
 class _QuickActions extends StatelessWidget {
@@ -196,35 +306,35 @@ class _QuickActions extends StatelessWidget {
     final tiles = <Widget>[
       if (!web) ...[
         _ActionTile(
-          icon: Icons.desktop_windows_rounded,
+          icon: Icons.desktop_windows_outlined,
           title: 'Full screen',
-          subtitle: 'Everything at once',
+          subtitle: 'Entire display',
           onTap: () => app.capture(CaptureKind.screen),
         ),
         _ActionTile(
-          icon: Icons.web_asset_rounded,
-          title: 'A window',
-          subtitle: 'Click to pick one',
+          icon: Icons.web_asset_outlined,
+          title: 'Window',
+          subtitle: 'Single app window',
           onTap: () => app.capture(CaptureKind.window),
         ),
       ],
       _ActionTile(
-        icon: Icons.content_paste_rounded,
-        title: 'From clipboard',
-        subtitle: 'Image you copied',
+        icon: Icons.content_paste_outlined,
+        title: 'Clipboard',
+        subtitle: 'Read copied image',
         onTap: app.importFromClipboard,
       ),
       _ActionTile(
-        icon: Icons.folder_open_rounded,
-        title: 'Open an image',
-        subtitle: 'PNG, JPG, WebP…',
+        icon: Icons.folder_open_outlined,
+        title: 'Open file',
+        subtitle: 'PNG, JPG, WebP',
         onTap: app.importFromFile,
       ),
     ];
 
     return LayoutBuilder(builder: (context, box) {
-      final cols = box.maxWidth >= 760 ? tiles.length : 2;
-      const gap = 12.0;
+      final cols = box.maxWidth >= 700 ? tiles.length : 2;
+      const gap = 10.0;
       final w = (box.maxWidth - gap * (cols - 1)) / cols;
       return Wrap(
         spacing: gap,
@@ -257,7 +367,6 @@ class _ActionTileState extends State<_ActionTile> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final theme = Theme.of(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -265,36 +374,42 @@ class _ActionTileState extends State<_ActionTile> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.all(16),
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
-            color: c.surface,
+            color: _hover ? c.surfaceAlt : c.surface,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: _hover ? c.accent.withValues(alpha: 0.6) : c.line),
+            border: Border.all(color: _hover ? c.lineStrong : c.line),
           ),
           child: Row(
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: c.accentSoft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(widget.icon, size: 21, color: c.accent),
+              Icon(
+                widget.icon,
+                size: 18,
+                color: _hover ? c.ink : c.inkMuted,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 11),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(widget.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(fontSize: 14)),
-                    const SizedBox(height: 2),
-                    Text(widget.subtitle,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.bodySmall),
+                    Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: c.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      widget.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: c.inkMuted),
+                    ),
                   ],
                 ),
               ),
@@ -313,60 +428,68 @@ class _PermissionBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final theme = Theme.of(context);
+    const amber = Color(0xFFD9941A);
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5A524).withValues(alpha: 0.12),
+        color: amber.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: const Color(0xFFF5A524).withValues(alpha: 0.5)),
+        border: Border.all(color: amber.withValues(alpha: 0.35)),
       ),
       child: Row(
         children: [
-          const Icon(Icons.lock_outline_rounded, color: Color(0xFFD98A00)),
-          const SizedBox(width: 14),
+          const Icon(Icons.lock_outline_rounded, size: 18, color: amber),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ClipShot needs permission to see your screen',
-                    style: theme.textTheme.titleMedium),
-                const SizedBox(height: 2),
                 Text(
-                  'Turn on Screen Recording for ClipShot in System Settings. '
-                  'Nothing is recorded or sent anywhere.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: c.inkMuted),
+                  'Screen Recording permission required',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: c.ink,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  'Allow ClipShot in System Settings → Privacy & Security, then quit and reopen.',
+                  style: TextStyle(fontSize: 12, color: c.inkMuted),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          FilledButton(onPressed: onFix, child: const Text('Open Settings')),
+          OutlinedButton(
+            onPressed: onFix,
+            child: const Text('Open Settings'),
+          ),
         ],
       ),
     );
   }
 }
 
-class _FirstRunNote extends StatelessWidget {
-  const _FirstRunNote({required this.shortcut});
+class _EmptyRecent extends StatelessWidget {
+  const _EmptyRecent({required this.shortcut});
   final String shortcut;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final theme = Theme.of(context);
     return Panel(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       child: Row(
         children: [
-          Icon(Icons.auto_awesome_rounded, color: c.accent),
-          const SizedBox(width: 14),
+          Icon(Icons.history_rounded, size: 18, color: c.inkMuted),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               PlatformInfo.isWeb
-                  ? 'Nothing here yet. Your first capture will show up in this row.'
-                  : 'Nothing here yet — try $shortcut from any app. I\'ll wait.',
-              style: theme.textTheme.bodyMedium?.copyWith(color: c.inkMuted),
+                  ? 'No captures yet. Your recent screenshots will appear here.'
+                  : 'No captures yet. Press $shortcut from any app to start.',
+              style: TextStyle(fontSize: 13, color: c.inkMuted),
             ),
           ),
         ],
@@ -390,7 +513,6 @@ class _RecentCardState extends State<_RecentCard> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final theme = Theme.of(context);
     final item = widget.item;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
@@ -399,42 +521,48 @@ class _RecentCardState extends State<_RecentCard> {
       child: GestureDetector(
         onTap: widget.onTap,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          width: 236,
+          duration: const Duration(milliseconds: 120),
+          width: 224,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: c.surface,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: _hover ? c.accent.withValues(alpha: 0.6) : c.line),
+            border: Border.all(color: _hover ? c.lineStrong : c.line),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: ColoredBox(
-                  color: c.surfaceAlt,
+                  color: c.stage,
                   child: CaptureThumb(item: item, cacheWidth: 520),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(12),
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: c.line)),
+                ),
+                padding: const EdgeInsets.fromLTRB(11, 9, 11, 9),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       item.hasText
                           ? item.extractedText.replaceAll(RegExp(r'\s+'), ' ')
-                          : 'No text in this one',
-                      maxLines: 2,
+                          : 'No text detected',
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        height: 1.35,
+                      style: TextStyle(
+                        fontSize: 12.5,
                         color: item.hasText ? c.ink : c.inkMuted,
                         fontStyle: item.hasText ? FontStyle.normal : FontStyle.italic,
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(Formatters.friendlyTime(item.createdAt), style: theme.textTheme.bodySmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      Formatters.friendlyTime(item.createdAt),
+                      style: TextStyle(fontSize: 11.5, color: c.inkMuted),
+                    ),
                   ],
                 ),
               ),
