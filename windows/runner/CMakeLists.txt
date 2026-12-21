@@ -38,6 +38,9 @@ target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 # WinRT OCR: link WindowsApp (umbrella lib for Windows Runtime APIs)
 target_link_libraries(${BINARY_NAME} PRIVATE "WindowsApp.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
+# Use C++20 so C++/WinRT picks standard <coroutine> instead of deprecated
+# <experimental/coroutine> (MSVC 14.51+ fails with STL1011 otherwise).
+target_compile_features(${BINARY_NAME} PRIVATE cxx_std_20)
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
