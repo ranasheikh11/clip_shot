@@ -1,12 +1,12 @@
 {
-    "name": "snap_ocr",
-    "short_name": "snap_ocr",
+    "name": "ClipShot",
+    "short_name": "ClipShot",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#FAF7F2",
+    "theme_color": "#5B45E0",
+    "description": "Capture your screen, read the text in it, mark it up, and keep it.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

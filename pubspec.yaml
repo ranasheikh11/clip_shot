@@ -1,6 +1,6 @@
 name: snap_ocr
-description: Screenshot + OCR + Annotation + Clipboard history desktop app
-version: 1.0.0+1
+description: ClipShot - capture, read (OCR), annotate and keep your screenshots. macOS, Windows, Linux and Web.
+version: 1.1.0+2
 publish_to: 'none'
 
 environment:
@@ -21,8 +21,14 @@ dependencies:
   provider: ^6.1.2
   intl: ^0.19.0
   flutter_launcher_icons: ^0.14.4
+  shared_preferences: ^2.5.6
+  file_selector: ^1.1.0
+  url_launcher: ^6.3.3
+  sqflite_common: ^2.5.19
 
 dev_dependencies:
+  flutter_test:
+    sdk: flutter
   flutter_lints: ^4.0.0
   msix: ^3.18.0
 

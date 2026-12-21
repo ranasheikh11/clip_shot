@@ -6,6 +6,8 @@
 	     The sandbox blocks macOS's `open` command from re-foregrounding a running app,
 	     which causes "Failed to foreground app; open returned 1" + connection drop.
 	     Re-enable for production by copying the Release.entitlements settings. -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
 	<key>com.apple.security.app-sandbox</key>
 	<false/>
 	<!-- JIT needed for Flutter debug mode -->

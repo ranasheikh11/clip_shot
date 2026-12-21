@@ -3,12 +3,14 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  file_selector_windows
   hotkey_manager_windows
   irondash_engine_context
   screen_capturer_windows
   screen_retriever
   super_native_extensions
   tray_manager
+  url_launcher_windows
   window_manager
 )
 
