@@ -247,9 +247,13 @@ Try again in a minute, or write to help@example.com</div>
           <p class="size" data-size-for="ClipShot-macOS.dmg"></p>
           <ol class="mini-steps">
             <li>Open the .dmg, drag ClipShot to Applications.</li>
-            <li>First time only: right-click ClipShot → <b>Open</b> → Open.</li>
+            <li>First time: if blocked, run the command below in Terminal.</li>
             <li>Allow <b>Screen Recording</b> when macOS asks.</li>
           </ol>
+          <div class="code" data-copy>
+            <code>xattr -cr /Applications/ClipShot.app</code>
+            <button type="button" aria-label="Copy command">Copy</button>
+          </div>
         </article>
 
         <article class="os" data-os="win">
@@ -356,8 +360,10 @@ Try again in a minute, or write to help@example.com</div>
           <div>
             <h3>macOS</h3>
             <details>
-              <summary>"ClipShot can't be opened" or "Apple could not verify…"</summary>
-              <p>The app isn't notarized yet. Right-click (or Control-click) ClipShot in Applications, choose <b>Open</b>, then <b>Open</b> again. You only need to do it once. If you only see "Move to Trash", open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to ClipShot.</p>
+              <summary>"ClipShot Not Opened" or "Apple could not verify…"</summary>
+              <p>The app isn't notarized yet. Run this once in Terminal after dragging ClipShot into Applications:</p>
+              <div class="code" data-copy><code>xattr -cr /Applications/ClipShot.app</code><button type="button" aria-label="Copy command">Copy</button></div>
+              <p>Or go to <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to ClipShot (on older macOS, right-click ClipShot → <b>Open</b> → Open).</p>
             </details>
             <details>
               <summary>The capture is just my wallpaper, or nothing happens</summary>
