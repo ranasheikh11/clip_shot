@@ -1,0 +1,258 @@
+name: Build & release
+
+# Every push to main builds ClipShot for macOS, Windows and Linux, replaces the files on the
+# rolling "latest" release, and then redeploys the website. The download links on the site point at
+# /releases/latest/download/<fixed file name>, so they always serve the newest build.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'site/**'
+      - '**.md'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+# A newer push supersedes an older run that hasn't published yet.
+concurrency:
+  group: release
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_CHANNEL: stable
+
+jobs:
+  # ───────────────────────── macOS ─────────────────────────
+  macos:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
+          flutter build macos --release --build-name "$VERSION" --build-number "${{ github.run_number }}"
+
+      # Xcode already signs ad-hoc (CODE_SIGN_IDENTITY "-") with the entitlements.
+      # Fail early if that ever stops being true; Apple Silicon refuses unsigned apps.
+      - name: Check signature
+        run: |
+          APP="build/macos/Build/Products/Release/ClipShot.app"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -d --entitlements - "$APP" 2>&1 | head -20
+
+      - name: Make .dmg
+        run: |
+          APP="build/macos/Build/Products/Release/ClipShot.app"
+          mkdir -p dist stage
+          ditto "$APP" stage/ClipShot.app
+          ln -s /Applications stage/Applications
+          hdiutil create -volname "ClipShot" -srcfolder stage -ov -format UDZO dist/ClipShot-macOS.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-macos
+          path: dist/ClipShot-macOS.dmg
+          if-no-files-found: error
+
+  # ───────────────────────── Windows ─────────────────────────
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build
+        shell: bash
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          flutter build windows --release --build-name "$VERSION" --build-number "${{ github.run_number }}"
+
+      # Ship the C++ runtime next to the exe so the app starts on PCs that never installed the
+      # Visual C++ redistributable.
+      - name: Bundle Visual C++ runtime
+        shell: pwsh
+        run: |
+          $rel = "build/windows/x64/runner/Release"
+          foreach ($dll in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            Copy-Item "$env:SystemRoot\System32\$dll" $rel -ErrorAction Stop
+          }
+
+      - name: Portable .zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath "dist/ClipShot-Windows-Portable.zip"
+
+      - name: Installer (.exe)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "installers\windows\clipshot.iss"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows
+          path: |
+            dist/ClipShot-Windows-Setup.exe
+            dist/ClipShot-Windows-Portable.zip
+          if-no-files-found: error
+
+  # ───────────────────────── Linux ─────────────────────────
+  linux:
+    # Built on the oldest supported LTS so the result also runs on newer distros.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev \
+            libkeybinder-3.0-dev libayatana-appindicator3-dev libsqlite3-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: ${{ env.FLUTTER_CHANNEL }}
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Build
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          flutter build linux --release --build-name "$VERSION" --build-number "${{ github.run_number }}"
+
+      - name: Package (.tar.gz and .deb)
+        run: |
+          BUNDLE=build/linux/x64/release/bundle
+          mkdir -p dist
+
+          # tar.gz: unpack anywhere, run ./snap_ocr
+          mkdir -p stage/ClipShot
+          cp -R "$BUNDLE"/. stage/ClipShot/
+          tar -C stage -czf dist/ClipShot-Linux-x64.tar.gz ClipShot
+
+          # .deb: app in /opt/clipshot, `clipshot` on the PATH, launcher entry + icon
+          PKG=pkg
+          mkdir -p "$PKG/DEBIAN" "$PKG/opt/clipshot" "$PKG/usr/bin" \
+                   "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/512x512/apps"
+          cp -R "$BUNDLE"/. "$PKG/opt/clipshot/"
+          ln -s /opt/clipshot/snap_ocr "$PKG/usr/bin/clipshot"
+          cp installers/linux/clipshot.desktop "$PKG/usr/share/applications/clipshot.desktop"
+          cp site/assets/logo-512.png "$PKG/usr/share/icons/hicolor/512x512/apps/clipshot.png"
+
+          SIZE=$(du -sk "$PKG/opt" | cut -f1)
+          cat > "$PKG/DEBIAN/control" <<CONTROL
+          Package: clipshot
+          Version: ${VERSION}-${{ github.run_number }}
+          Section: graphics
+          Priority: optional
+          Architecture: amd64
+          Installed-Size: ${SIZE}
+          Maintainer: ClipShot <noreply@users.noreply.github.com>
+          Depends: libgtk-3-0, libkeybinder-3.0-0, libayatana-appindicator3-1 | libappindicator3-1
+          Recommends: tesseract-ocr, gnome-screenshot | spectacle, libsqlite3-0
+          Description: Capture your screen, read the text in it, mark it up
+           ClipShot grabs any part of your screen, reads the text in it on your
+           device, and puts it on your clipboard. Includes an annotation editor
+           and a searchable history.
+          CONTROL
+
+          dpkg-deb --build --root-owner-group "$PKG" dist/ClipShot-Linux-x64.deb
+          dpkg-deb --info dist/ClipShot-Linux-x64.deb
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux
+          path: |
+            dist/ClipShot-Linux-x64.deb
+            dist/ClipShot-Linux-x64.tar.gz
+          if-no-files-found: error
+
+  # ───────────────────────── Publish ─────────────────────────
+  release:
+    needs: [macos, windows, linux]
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist
+
+      - name: Read version
+        id: ver
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed -E 's/version:[[:space:]]*//; s/\+.*//')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          ls -la dist
+
+      # "latest" is a rolling tag: it always points at the newest main build.
+      - name: Move the latest tag
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -f latest "$GITHUB_SHA"
+          git push -f origin refs/tags/latest
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ClipShot ${{ steps.ver.outputs.version }} (build ${{ github.run_number }})
+          make_latest: 'true'
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: |
+            dist/ClipShot-macOS.dmg
+            dist/ClipShot-Windows-Setup.exe
+            dist/ClipShot-Windows-Portable.zip
+            dist/ClipShot-Linux-x64.deb
+            dist/ClipShot-Linux-x64.tar.gz
+          body: |
+            Newest build of ClipShot, made automatically from `${{ github.sha }}`.
+
+            | System | Download |
+            |---|---|
+            | macOS 12+ | `ClipShot-macOS.dmg` |
+            | Windows 10+ | `ClipShot-Windows-Setup.exe` (or `-Portable.zip`) |
+            | Linux (64-bit) | `ClipShot-Linux-x64.deb` (or `.tar.gz`) |
+
+            These builds aren't signed with a paid developer certificate, so macOS and Windows ask you
+            to confirm the first launch. Step-by-step help is on the website.
+
+  # ───────────────────────── Website ─────────────────────────
+  pages:
+    needs: release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

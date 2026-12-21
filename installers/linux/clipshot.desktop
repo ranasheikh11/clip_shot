@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ClipShot
+GenericName=Screenshot to text
+Comment=Capture your screen, read the text in it, mark it up
+Exec=clipshot
+Icon=clipshot
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=screenshot;ocr;text;capture;clipboard;

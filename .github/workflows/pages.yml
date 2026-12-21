@@ -1,0 +1,60 @@
+name: Deploy website
+
+# Publishes site/ (landing page) and the browser version of the app (/app/) to GitHub Pages.
+# Runs after every release build (called from release.yml) and whenever site/ changes.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/pages.yml'
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # The web build lives at <site>/app/, so it needs that as its base path.
+      - name: Build the web app
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/app/"
+
+      - name: Assemble
+        run: |
+          mkdir _site
+          cp -R site/. _site/
+          mkdir _site/app
+          cp -R build/web/. _site/app/
+          touch _site/.nojekyll
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

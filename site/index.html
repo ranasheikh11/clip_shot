@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ClipShot — grab it, read it, keep it</title>
+  <meta name="description" content="ClipShot grabs any part of your screen, reads the text in it, and puts it on your clipboard. Free for macOS, Windows, Linux and your browser. Nothing leaves your computer.">
+  <meta name="theme-color" content="#F6F1E7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17140F" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:title" content="ClipShot — stop retyping what's on your screen">
+  <meta property="og:description" content="Grab any part of your screen, get the text on your clipboard. Free, private, no account.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/logo-512.png">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="brand" href="#top" aria-label="ClipShot home">
+        <img src="assets/logo-192.png" width="38" height="38" alt="">
+        <span>ClipShot</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#features">What it does</a>
+        <a href="#use">Using it</a>
+        <a href="#help">Trouble?</a>
+        <a class="btn small" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────────────────────── Hero ───────────────────────── -->
+    <section class="hero wrap" id="top">
+      <div class="hero-copy">
+        <p class="note tilt-l">for anyone who has ever retyped an error message</p>
+        <h1>Stop <span class="hl">retyping</span> what's on your&nbsp;screen.</h1>
+        <p class="lede">
+          ClipShot grabs any part of your screen, reads the words in it, and puts them on your
+          clipboard. About two seconds, start to finish. Then it keeps the picture, in case you need it again.
+        </p>
+        <div class="cta">
+          <a class="btn primary" id="hero-dl" href="#download">
+            Download <span id="hero-os-label">ClipShot</span>
+          </a>
+          <a class="btn ghost" href="app/">Try it in your browser</a>
+        </div>
+        <p class="fine" id="hero-fine">Free. No account. Your pictures stay on your computer.</p>
+      </div>
+
+      <figure class="hero-art" aria-label="An error dialog on screen, with its text extracted next to it">
+        <div class="tape" aria-hidden="true"></div>
+        <div class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="win-body">
+            <div class="dialog">
+              <div class="dialog-icon" aria-hidden="true">!</div>
+              <div>
+                <h4>Something went wrong</h4>
+                <p>We couldn't reach the server (error 504). Request ID <b>7f3a-9c21</b>.</p>
+                <p>Try again in a minute, or write to help@example.com</p>
+              </div>
+            </div>
+            <div class="sel" aria-hidden="true">
+              <b></b><b></b><b></b><b></b>
+              <span>412 × 118</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-mock">
+          <div class="panel-h">
+            <strong>Text in this picture</strong>
+            <span class="pill ok">Done</span>
+          </div>
+          <div class="panel-text">Something went wrong
+We couldn't reach the server (error 504). Request ID 7f3a-9c21.
+Try again in a minute, or write to help@example.com</div>
+          <div class="chips"><span class="chip">@ help@example.com</span></div>
+          <div class="panel-f"><span>24 words</span><b class="mini-btn">Copy text</b></div>
+        </div>
+
+        <svg class="hand arrow-a" viewBox="0 0 90 70" aria-hidden="true">
+          <path d="M6 60 C 18 34, 42 20, 72 12" /><path d="M54 6 L74 11 L64 30" />
+        </svg>
+        <span class="scribble tilt-r" aria-hidden="true">already on<br>your clipboard</span>
+      </figure>
+    </section>
+
+    <!-- ───────────────────────── How it works ───────────────────────── -->
+    <section class="how wrap" id="how">
+      <h2>Three moves. That's the whole thing.</h2>
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Press the shortcut</h3>
+          <p>From any app, press
+            <span class="keys" data-keys="mac"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>S</kbd></span><span class="keys" data-keys="other"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></span>.
+            ClipShot lives in your menu bar or tray, so it's always a keystroke away.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Drag a box around it</h3>
+          <p>Around the error, the invoice, the slide, the line in a video. Let go when you're happy with it.</p>
+          <div class="drag" aria-hidden="true"><span></span></div>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Paste. Done.</h3>
+          <p>The text is already on your clipboard. Fix a typo in the panel, draw an arrow on the picture, or just close it.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ───────────────────────── Features ───────────────────────── -->
+    <section class="features" id="features">
+      <div class="wrap">
+        <h2 class="left">What's inside</h2>
+
+        <article class="feat">
+          <div class="feat-copy">
+            <p class="note tilt-l">the main trick</p>
+            <h3>It reads the text for you.</h3>
+            <p>Screenshots, PDFs, videos, photos of a whiteboard. If you can see words, ClipShot can usually copy them.
+              The text shows up next to the picture where you can fix it before you paste.</p>
+            <ul class="tick">
+              <li>Links, emails and phone numbers become one-tap buttons</li>
+              <li>Tidy up: join broken lines, drop blank lines, change case</li>
+              <li>Thirteen languages, from English to Arabic to Japanese</li>
+            </ul>
+          </div>
+          <div class="feat-art">
+            <div class="card-mock text-mock">
+              <p class="mock-h">Text in this picture <span class="pill">Auto ▾</span></p>
+              <div class="mock-text">Order #48213 shipped<br>Track it at https://track.example/48213<br>Questions? 555 010 4477</div>
+              <div class="chips">
+                <span class="chip">↗ track.example/48213</span>
+                <span class="chip">☎ 555 010 4477</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feat flip">
+          <div class="feat-copy">
+            <p class="note tilt-r">before you send it</p>
+            <h3>Mark it up, then share it.</h3>
+            <p>Point at the thing that matters. Hide the thing that's private. Crop out the rest.</p>
+            <ul class="tick">
+              <li>Arrows, boxes, circles, a pen and a highlighter</li>
+              <li>Text notes and numbered steps for "do this, then this"</li>
+              <li>Blur for private bits, crop to cut things out</li>
+              <li>Copy the picture to your clipboard or save it as a PNG</li>
+            </ul>
+          </div>
+          <div class="feat-art">
+            <div class="card-mock tools-mock" aria-hidden="true">
+              <div class="toolbar">
+                <svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg>
+                <svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2"/></svg>
+                <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="7" ry="6"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M4 16c3-8 5 4 8-3s5 0 8-4"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M5 19l4-1 9-9-3-3-9 9zM4 21h16"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M6 7h12M12 7v11"/></svg>
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M11 9l2-1v8"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M6 6h4v4H6zM14 6h4v4h-4zM6 14h4v4H6zM14 14h4v4h-4z"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M7 3v14h14M3 7h14v14"/></svg>
+              </div>
+              <div class="canvas-mock">
+                <div class="bar w60"></div><div class="bar w80"></div>
+                <div class="bar blurred w70"></div><div class="bar w50"></div>
+                <svg class="hand arrow-b" viewBox="0 0 120 70"><path d="M8 60 C 30 20, 70 14, 104 18"/><path d="M88 6 L106 18 L90 32"/></svg>
+                <span class="scribble small tilt-l">this one!</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="feat">
+          <div class="feat-copy">
+            <p class="note tilt-l">for future you</p>
+            <h3>Find it again by the words in it.</h3>
+            <p>Every capture is saved with its text. Search for "invoice" and get the screenshot of the invoice,
+              not a folder full of <em>Screenshot 2026-03-14 at 09.12.44</em>.</p>
+            <ul class="tick">
+              <li>Grouped by day, with favourites you can pin</li>
+              <li>Deleted something by accident? There's an Undo</li>
+              <li>Old captures clear themselves out, favourites stay</li>
+            </ul>
+          </div>
+          <div class="feat-art">
+            <div class="card-mock hist-mock" aria-hidden="true">
+              <div class="search">⌕ <span>invoice</span></div>
+              <div class="hist-grid">
+                <div class="hc"><i class="th a"></i><p>…send the <mark>invoice</mark> to billing by Friday</p></div>
+                <div class="hc"><i class="th b"></i><p><mark>Invoice</mark> #2291 — due 14 March</p></div>
+                <div class="hc"><i class="th c"></i><p>Re: <mark>invoice</mark> question from Sam</p></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <p class="also">
+          <span class="note tilt-l">and a few small things:</span>
+          light &amp; dark themes · window or full-screen capture · read text from a copied image or a file ·
+          works offline on desktop · keyboard shortcuts in the editor
+        </p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Privacy ───────────────────────── -->
+    <section class="privacy">
+      <div class="wrap privacy-in">
+        <div>
+          <h2>Your screenshots are yours.</h2>
+          <p>Screenshots tend to have things in them you'd rather not share: names, numbers, half-written emails.
+            So ClipShot doesn't send them anywhere.</p>
+        </div>
+        <ul class="facts">
+          <li><b>Text is read on your device.</b> The desktop apps use what your system already has: Apple Vision on Mac, Windows OCR on Windows, Tesseract on Linux.</li>
+          <li><b>No account, no analytics.</b> There's nothing to sign into and nothing counting what you do.</li>
+          <li><b>The browser version stays in the tab.</b> It downloads the text engine once, then your picture never leaves the page.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Download ───────────────────────── -->
+    <section class="download wrap" id="download">
+      <h2>Get ClipShot</h2>
+      <p class="sub" id="dl-sub">Free. These links always give you the newest build.</p>
+
+      <div class="os-grid">
+        <article class="os" data-os="mac">
+          <h3><span class="os-ic" aria-hidden="true"></span>macOS</h3>
+          <p class="req">macOS 12 or newer</p>
+          <a class="btn primary block" data-asset="ClipShot-macOS.dmg"
+             href="https://github.com/ranasheikh11/clip_shot/releases/latest/download/ClipShot-macOS.dmg">Download .dmg</a>
+          <p class="size" data-size-for="ClipShot-macOS.dmg"></p>
+          <ol class="mini-steps">
+            <li>Open the .dmg, drag ClipShot to Applications.</li>
+            <li>First time only: right-click ClipShot → <b>Open</b> → Open.</li>
+            <li>Allow <b>Screen Recording</b> when macOS asks.</li>
+          </ol>
+        </article>
+
+        <article class="os" data-os="win">
+          <h3><span class="os-ic" aria-hidden="true"></span>Windows</h3>
+          <p class="req">Windows 10 (1803) or newer, 64-bit</p>
+          <a class="btn primary block" data-asset="ClipShot-Windows-Setup.exe"
+             href="https://github.com/ranasheikh11/clip_shot/releases/latest/download/ClipShot-Windows-Setup.exe">Download .exe</a>
+          <p class="size" data-size-for="ClipShot-Windows-Setup.exe"></p>
+          <p class="alt">No install? <a data-asset="ClipShot-Windows-Portable.zip"
+             href="https://github.com/ranasheikh11/clip_shot/releases/latest/download/ClipShot-Windows-Portable.zip">Portable .zip</a></p>
+          <ol class="mini-steps">
+            <li>Run the installer.</li>
+            <li>If Windows says "protected your PC": <b>More info</b> → <b>Run anyway</b>.</li>
+          </ol>
+        </article>
+
+        <article class="os" data-os="linux">
+          <h3><span class="os-ic" aria-hidden="true"></span>Linux</h3>
+          <p class="req">64-bit, GTK 3 (Ubuntu 22.04 or similar)</p>
+          <a class="btn primary block" data-asset="ClipShot-Linux-x64.deb"
+             href="https://github.com/ranasheikh11/clip_shot/releases/latest/download/ClipShot-Linux-x64.deb">Download .deb</a>
+          <p class="size" data-size-for="ClipShot-Linux-x64.deb"></p>
+          <p class="alt">Other distros: <a data-asset="ClipShot-Linux-x64.tar.gz"
+             href="https://github.com/ranasheikh11/clip_shot/releases/latest/download/ClipShot-Linux-x64.tar.gz">.tar.gz</a></p>
+          <div class="code" data-copy>
+            <code>sudo apt install ./ClipShot-Linux-x64.deb</code>
+            <button type="button" aria-label="Copy command">Copy</button>
+          </div>
+        </article>
+
+        <article class="os web" data-os="web">
+          <h3><span class="os-ic" aria-hidden="true"></span>In your browser</h3>
+          <p class="req">Chrome, Edge, Firefox or Safari on a computer</p>
+          <a class="btn ghost block" href="app/">Open ClipShot</a>
+          <p class="size">Nothing to install</p>
+          <ul class="mini-list">
+            <li>Pick a screen or window to share, then crop</li>
+            <li>The text engine downloads once</li>
+            <li>Pictures stay in the tab; the text history is kept</li>
+          </ul>
+        </article>
+      </div>
+
+      <p class="version-line" id="version-line" hidden></p>
+      <p class="fine center">
+        Builds are updated automatically whenever the code changes, so a fresh download is always the latest one.
+        Not signed with a paid developer certificate yet, which is why macOS and Windows ask you to confirm the first launch.
+      </p>
+    </section>
+
+    <!-- ───────────────────────── Using it ───────────────────────── -->
+    <section class="use wrap" id="use">
+      <h2 class="left">Using it</h2>
+
+      <div class="use-grid">
+        <div>
+          <h3>Capturing</h3>
+          <table class="kbd-table">
+            <tbody>
+              <tr><th scope="row">Capture an area</th>
+                <td><span class="keys" data-keys="mac"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>S</kbd></span><span class="keys" data-keys="other"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></span></td></tr>
+              <tr><th scope="row">Full screen, or one window</th><td>Menu bar / tray icon, or the buttons on Home</td></tr>
+              <tr><th scope="row">Read a copied image</th><td>Tray icon → <em>Read text from clipboard image</em></td></tr>
+              <tr><th scope="row">Read an image file</th><td>Home → <em>Open an image</em></td></tr>
+            </tbody>
+          </table>
+          <p class="tip">Closing the window doesn't quit ClipShot. It waits in the menu bar or tray, ready for the shortcut. Quit from the tray menu.</p>
+        </div>
+
+        <div>
+          <h3>In the editor</h3>
+          <table class="kbd-table">
+            <tbody>
+              <tr><th scope="row">Undo / redo</th>
+                <td><span class="keys" data-keys="mac"><kbd>⌘</kbd><kbd>Z</kbd> / <kbd>⇧</kbd><kbd>⌘</kbd><kbd>Z</kbd></span><span class="keys" data-keys="other"><kbd>Ctrl</kbd><kbd>Z</kbd> / <kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>Z</kbd></span></td></tr>
+              <tr><th scope="row">Copy the text</th>
+                <td><span class="keys" data-keys="mac"><kbd>⇧</kbd><kbd>⌘</kbd><kbd>C</kbd></span><span class="keys" data-keys="other"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>C</kbd></span></td></tr>
+              <tr><th scope="row">Save the picture</th>
+                <td><span class="keys" data-keys="mac"><kbd>⌘</kbd><kbd>S</kbd></span><span class="keys" data-keys="other"><kbd>Ctrl</kbd><kbd>S</kbd></span></td></tr>
+              <tr><th scope="row">Save &amp; go back</th><td><kbd>Esc</kbd></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tips">
+        <h3>Little things worth knowing</h3>
+        <ul>
+          <li><b>Wrong language?</b> Use the language menu above the text, then press the refresh button to read it again.</li>
+          <li><b>Only want part of it?</b> Use the crop tool, then choose <em>Read this part</em>.</li>
+          <li><b>Hiding something?</b> Blur is strong, but cropping it out is safer. And the text panel still has the original words, so delete them there too.</li>
+          <li><b>Don't want text copied automatically?</b> Turn it off in Settings.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── Help ───────────────────────── -->
+    <section class="help" id="help">
+      <div class="wrap">
+        <h2 class="left">When something's off</h2>
+        <p class="sub left">The usual suspects, by system. Click a question to open it.</p>
+
+        <div class="help-cols">
+          <div>
+            <h3>macOS</h3>
+            <details>
+              <summary>"ClipShot can't be opened" or "Apple could not verify…"</summary>
+              <p>The app isn't notarized yet. Right-click (or Control-click) ClipShot in Applications, choose <b>Open</b>, then <b>Open</b> again. You only need to do it once. If you only see "Move to Trash", open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b> next to ClipShot.</p>
+            </details>
+            <details>
+              <summary>The capture is just my wallpaper, or nothing happens</summary>
+              <p>ClipShot needs permission to see your screen. Open <b>System Settings → Privacy &amp; Security → Screen Recording</b>, switch ClipShot on, then quit and reopen it.</p>
+            </details>
+            <details>
+              <summary>It asked for Screen Recording again after an update</summary>
+              <p>Because the app isn't signed with a paid developer certificate, macOS treats each new build as a different app. In Screen Recording, remove ClipShot with the − button, then add it again (or toggle it off and on).</p>
+            </details>
+            <details>
+              <summary>The shortcut does nothing</summary>
+              <p>Another app might already use it. Also check <b>Privacy &amp; Security → Accessibility</b>. The tray icon and the buttons on Home always work.</p>
+            </details>
+            <details>
+              <summary>It can't read Bengali or Hindi</summary>
+              <p>Apple's text engine doesn't support those two. The browser version and the Linux version do.</p>
+            </details>
+          </div>
+
+          <div>
+            <h3>Windows</h3>
+            <details>
+              <summary>"Windows protected your PC"</summary>
+              <p>That's SmartScreen being cautious about an app without a paid certificate. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+            </details>
+            <details>
+              <summary>It finds no text, or the wrong letters</summary>
+              <p>Windows reads text with language packs. Add yours in <b>Settings → Time &amp; language → Language &amp; region → Add a language</b>, then pick the language in ClipShot's text panel.</p>
+            </details>
+            <details>
+              <summary>The shortcut doesn't work</summary>
+              <p>Something else may be using <kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>S</kbd>. Use the tray icon (bottom right, maybe under the ^ arrow) meanwhile.</p>
+            </details>
+            <details>
+              <summary>Where did it go when I closed the window?</summary>
+              <p>It's in the system tray. Click the icon to capture or reopen. Choose <em>Quit ClipShot</em> to exit.</p>
+            </details>
+
+            <h3 class="spaced">Your browser</h3>
+            <details>
+              <summary>"Share screen" does nothing</summary>
+              <p>Your browser may be blocking it. Allow screen sharing for this site, and use a normal (not embedded) browser window.</p>
+            </details>
+            <details>
+              <summary>"Couldn't load the text engine"</summary>
+              <p>The first time, the browser downloads the text engine. Check your connection and try again.</p>
+            </details>
+            <details>
+              <summary>My pictures are gone when I come back</summary>
+              <p>The browser version keeps the text history but not the pictures. Save them with <em>Save…</em> if you need them. The desktop apps keep both.</p>
+            </details>
+          </div>
+
+          <div>
+            <h3>Linux</h3>
+            <details>
+              <summary>Installing</summary>
+              <p>On Debian or Ubuntu: <code>sudo apt install ./ClipShot-Linux-x64.deb</code>. This also pulls in what it needs. For other distros, unpack the .tar.gz and run <code>./snap_ocr</code> inside.</p>
+            </details>
+            <details>
+              <summary>"Tesseract isn't installed"</summary>
+              <p>Linux text reading uses Tesseract.</p>
+              <div class="code" data-copy><code>sudo apt install tesseract-ocr</code><button type="button" aria-label="Copy command">Copy</button></div>
+              <p>For other languages add the pack, for example <code>tesseract-ocr-ben</code> for Bengali.</p>
+            </details>
+            <details>
+              <summary>Capturing does nothing</summary>
+              <p>ClipShot asks a screenshot tool to do the grabbing. Install <code>gnome-screenshot</code> (GNOME), <code>spectacle</code> (KDE) or <code>deepin-screen-recorder</code>.</p>
+            </details>
+            <details>
+              <summary>No tray icon, or the shortcut is dead</summary>
+              <p>GNOME hides tray icons unless you enable an AppIndicator extension. Global shortcuts also don't work on Wayland. Use the app's buttons, or log in with an X11 session.</p>
+            </details>
+            <details>
+              <summary>"error while loading shared libraries"</summary>
+              <p>The .deb installs these for you. With the .tar.gz, install <code>libgtk-3-0</code>, <code>libsqlite3-0</code>, <code>libkeybinder-3.0-0</code> and <code>libayatana-appindicator3-1</code>.</p>
+            </details>
+          </div>
+        </div>
+
+        <p class="stuck">
+          Still stuck? <a href="https://github.com/ranasheikh11/clip_shot/issues" data-repo-link="issues">Tell us what happened on GitHub</a>.
+          Say which system you're on and what you saw.
+        </p>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── FAQ ───────────────────────── -->
+    <section class="faq wrap">
+      <h2 class="left">Quick answers</h2>
+      <dl>
+        <div><dt>Is it really free?</dt><dd>Yes. No accounts, no ads, no trial.</dd></div>
+        <div><dt>Does it upload my screenshots?</dt><dd>No. Text is read on your device. The browser version downloads its text engine once and then works inside the page.</dd></div>
+        <div><dt>Which languages can it read?</dt><dd>English, Spanish, French, German, Italian, Portuguese, Russian, Chinese, Japanese, Korean, Arabic, Hindi and Bengali. What's available depends on the system's own engine.</dd></div>
+        <div><dt>Will I get updates?</dt><dd>The download links always point to the newest build. Download again to update; your history stays.</dd></div>
+        <div><dt>Is there a phone version?</dt><dd>Not yet. The browser version is built for computers.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <div class="foot-brand">
+        <img src="assets/logo-192.png" width="44" height="44" alt="">
+        <div>
+          <strong>ClipShot</strong>
+          <p>Grab it. Read it. Keep it.</p>
+        </div>
+      </div>
+      <nav aria-label="Footer">
+        <a href="https://github.com/ranasheikh11/clip_shot" data-repo-link="">Source on GitHub</a>
+        <a href="https://github.com/ranasheikh11/clip_shot/releases" data-repo-link="releases">All releases</a>
+        <a href="https://github.com/ranasheikh11/clip_shot/issues" data-repo-link="issues">Report a problem</a>
+      </nav>
+      <p class="credit">Set in Fraunces and Caveat (SIL Open Font License).</p>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

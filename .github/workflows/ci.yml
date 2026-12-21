@@ -1,0 +1,34 @@
+name: CI
+
+# Quick safety net: analyze + unit tests on pull requests and on every branch except main
+# (main gets the full build in release.yml).
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Warnings and errors fail the build; informational hints don't.
+      - run: flutter analyze --no-fatal-infos
+
+      - run: flutter test
